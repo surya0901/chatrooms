@@ -7,7 +7,15 @@
   let html = await (await fetch('../public/index.html')).text();
   html = html
     .replace('<head>', '<head><base href="../public/" /><style>#copy-link { display: none }</style>')
-    .replace(/<script src="\/socket\.io[^>]*><\/script>/, '<script>window.io = () => window.parent.connectDemoClient();<\/script>')
+    .replace(/<script src="\/socket\.io[^>]*><\/script>/, `<script>
+      window.io = () => window.parent.connectDemoClient();
+      // The client focuses its message box on joining. Here that would scroll the
+      // demo page as it loads, so ignore it until someone has clicked or typed.
+      const focus = HTMLElement.prototype.focus;
+      HTMLElement.prototype.focus = function (options) {
+        if (navigator.userActivation?.hasBeenActive ?? true) focus.call(this, options);
+      };
+    <\/script>`)
     .replace(' autofocus', '');
   document.open();
   document.write(html);
