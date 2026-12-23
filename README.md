@@ -31,11 +31,14 @@ Open http://localhost:3000 in two tabs. `npm test` runs the suite and `npm run d
 
 ```
 server/
-  index.js      wiring: HTTP, Socket.IO events, acks
+  index.js      starts HTTP and Socket.IO
+  handlers.js   what happens on join, message, typing and disconnect
   rooms.js      who is where, plus message history
   rateLimit.js  token bucket
   validate.js   every inbound string goes through here
 public/         the client, plain HTML, CSS and one JS module
+index.html      the live demo page
+demo/           connects two clients to handlers.js inside one page, no network
 test/           unit tests and an end to end test with real sockets
 ```
 
