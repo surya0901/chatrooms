@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8" />
+<script type="module">
+  // Loads the real client page and swaps one thing: where Socket.IO's script
+  // would be, it uses the in-page connection made by index.html.
+  const who = new URLSearchParams(location.search).get('who');
+  let html = await (await fetch('../public/index.html')).text();
+  html = html
+    .replace('<head>', '<head><base href="../public/" /><style>#copy-link { display: none }</style>')
+    .replace(/<script src="\/socket\.io[^>]*><\/script>/, '<script>window.io = () => window.parent.connectDemoClient();<\/script>')
+    .replace(' autofocus', '');
+  document.open();
+  document.write(html);
+  document.close();
+  const wait = setInterval(() => {
+    const form = document.getElementById('join-form');
+    if (!form || !document.getElementById('app') || document.readyState !== 'complete') return;
+    clearInterval(wait);
+    document.getElementById('name').value = who;
+    document.getElementById('room').value = 'lobby';
+    form.requestSubmit();
+  }, 50);
+</script>

@@ -1,5 +1,7 @@
 # Chatrooms
 
+**[Live demo](https://surya0901.github.io/chatrooms/)** Two chat windows side by side, connected to the real server handlers running inside the page.
+
 Realtime chat rooms on Node, Express and Socket.IO. Type a name, type a room, and anyone who types the same room is in it with you.
 
 ![A room with two people talking](docs/room.png)

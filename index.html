@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chatrooms demo</title>
+    <meta name="description" content="Two people in one chat room, side by side" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23b5432a'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="demo/demo.css" />
+    <style>
+      :root { --accent: #b5432a; }
+      main { max-width: 76rem; }
+      .screens { display: grid; gap: 1rem; }
+      figure { margin: 0; } figcaption { margin-bottom: 0.35rem; font: 600 1rem var(--serif); }
+      iframe { display: block; width: 100%; height: 26rem; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+      @media (min-width: 60rem) { .screens { grid-template-columns: 1fr 1fr; } iframe { height: 34rem; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Chatrooms</h1>
+      <p class="lede">Two people in the same room. Type in one window and it arrives in the other, with who is typing and who is here. Leave and join a different room to see them split up.</p>
+      <div class="screens" id="screens"></div>
+      <footer>
+        Normally each window is a different computer talking to a Node server over Socket.IO. GitHub Pages cannot run a server, so here the project's own server code runs inside this page and both windows connect to it. Nothing leaves your browser.
+        <a href="https://github.com/surya0901/chatrooms">Source on GitHub</a>
+      </footer>
+    </main>
+    <script type="module">
+      import { attachHandlers } from './server/handlers.js';
+      import { RoomStore } from './server/rooms.js';
+      import { createLoopback } from './demo/loopback.js';
+
+      const { io, client } = createLoopback();
+      attachHandlers(io, new RoomStore());
+      window.connectDemoClient = client;
+
+      for (const who of ['Maya', 'Theo']) {
+        const frame = document.createElement('iframe');
+        frame.title = `${who}'s window`;
+        frame.src = `demo/client.html?who=${who}`;
+        const figure = document.createElement('figure');
+        figure.append(Object.assign(document.createElement('figcaption'), { textContent: `${who}'s screen` }), frame);
+        document.getElementById('screens').append(figure);
+      }
+    </script>
+  </body>
+</html>
